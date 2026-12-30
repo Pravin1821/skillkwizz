@@ -1,6 +1,8 @@
 "use client";
 
+import type React from "react";
 import { useState } from "react";
+import ThankYouModal from "@/components/thank-you-modal";
 
 interface EmployerRegistrationProps {
   onSubmit: () => void;
@@ -12,6 +14,23 @@ export default function EmployerRegistration({
   const [emailOtpSent, setEmailOtpSent] = useState(false);
   const [phoneOtpSent, setPhoneOtpSent] = useState(false);
   const [authorized, setAuthorized] = useState<"yes" | "no" | null>(null);
+  const [showThankYou, setShowThankYou] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setShowThankYou(true);
+  };
+
+  const handleReset = () => {
+    setEmailOtpSent(false);
+    setPhoneOtpSent(false);
+    setAuthorized(null);
+  };
+
+  const handleCloseThankYou = () => {
+    setShowThankYou(false);
+    onSubmit();
+  };
 
   return (
     <div className="text-white">
@@ -19,7 +38,7 @@ export default function EmployerRegistration({
         Employer Registration
       </h1>
 
-      <div className="space-y-6">
+      <form onSubmit={handleSubmit} onReset={handleReset} className="space-y-6">
         {/* Name Fields */}
         <div>
           <label className="block mb-2">Name</label>
@@ -57,6 +76,7 @@ export default function EmployerRegistration({
               className="flex-1 bg-[#333333] rounded-l px-4 py-3 text-white placeholder-gray-400 focus:outline-none"
             />
             <button
+              type="button"
               className="bg-[#333333] rounded-r px-4 py-3 text-white hover:bg-[#444444]"
               onClick={() => setEmailOtpSent(true)}
             >
@@ -84,6 +104,7 @@ export default function EmployerRegistration({
               className="flex-1 bg-[#333333] rounded-l px-4 py-3 text-white placeholder-gray-400 focus:outline-none"
             />
             <button
+              type="button"
               className="bg-[#333333] rounded-r px-4 py-3 text-white hover:bg-[#444444]"
               onClick={() => setPhoneOtpSent(true)}
             >
@@ -161,7 +182,7 @@ export default function EmployerRegistration({
                   strokeLinejoin="round"
                   strokeWidth="2"
                   d="M19 9l-7 7-7-7"
-                ></path>
+                />
               </svg>
             </div>
           </div>
@@ -170,16 +191,26 @@ export default function EmployerRegistration({
         {/* Buttons */}
         <div className="flex justify-center gap-4 mt-8">
           <button
-            onClick={onSubmit}
+            type="submit"
             className="px-10 py-2 rounded bg-gradient-to-r from-[#4ECDC4] to-[#2d8a84] text-white hover:opacity-90"
           >
             Submit
           </button>
-          <button className="px-10 py-2 rounded bg-[#333333] text-white hover:bg-[#444444]">
+          <button
+            type="reset"
+            className="px-10 py-2 rounded bg-[#333333] text-white hover:bg-[#444444]"
+          >
             Reset
           </button>
         </div>
-      </div>
+      </form>
+
+      <ThankYouModal
+        isOpen={showThankYou}
+        onClose={handleCloseThankYou}
+        title="Thank you!"
+        message="Your employer registration has been submitted successfully."
+      />
     </div>
   );
 }

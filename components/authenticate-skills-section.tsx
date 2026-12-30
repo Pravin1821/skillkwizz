@@ -1,67 +1,122 @@
+"use client";
+
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
+
+const leftImages = [
+  {
+    src: "/images/homepage/skills_1.png",
+    alt: "Professional working at night",
+  },
+  {
+    src: "/images/homepage/skills_2.png",
+    alt: "Professional in tech environment",
+  },
+];
+
+const rightImages = [
+  {
+    src: "/images/homepage/skills_3.png",
+    alt: "Professional at workstation",
+  },
+  {
+    src: "/images/homepage/skills_4.png",
+    alt: "Business professional looking at digital interface",
+  },
+];
 
 export default function AuthenticateSkillsSection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <section className="py-16 bg-white">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-          {/* Left side stacked images */}
-          <div className="relative w-full md:w-1/3 h-[400px] md:h-[500px]">
-            <div className="absolute top-0 left-0 w-[80%] h-[80%] transform -rotate-12 hover:-rotate-6 transition-transform duration-300 z-10">
-              <Image
-                src="/images/homepage/skills_1.png"
-                alt="Professional working at night"
-                width={350}
-                height={500}
-                className="rounded-lg object-cover w-full h-full"
-              />
-            </div>
-            <div className="absolute bottom-0 left-[10%] w-[80%] h-[80%] transform -rotate-6 hover:rotate-0 transition-transform duration-300">
-              <Image
-                src="/images/homepage/skills_2.png"
-                alt="Professional in tech environment"
-                width={350}
-                height={500}
-                className="rounded-lg object-cover w-full h-full"
-              />
-            </div>
+    <section className="py-12 md:py-16 bg-white overflow-x-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+          {/* Left side images - both fully visible side-by-side */}
+          <div className="lg:col-span-4 grid grid-cols-2 gap-4 items-center">
+            {leftImages.map((img, idx) => (
+              <motion.div
+                key={img.src}
+                initial={
+                  shouldReduceMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, y: 20 }
+                }
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.5, delay: idx * 0.12 }
+                }
+                whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.02 }}
+                className="flex items-center justify-center"
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={350}
+                  height={500}
+                  className="w-full h-auto max-h-[280px] object-contain"
+                />
+              </motion.div>
+            ))}
           </div>
 
           {/* Center content */}
-          <div className="w-full md:w-1/3 text-center my-8 md:my-0 z-20">
+          <motion.div
+            initial={
+              shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }
+            }
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={
+              shouldReduceMotion ? { duration: 0 } : { duration: 0.5, delay: 0.1 }
+            }
+            className="lg:col-span-4 text-center px-2"
+          >
             <h2 className="text-3xl font-bold text-[#00418d] mb-4">
               Authenticate Skills,
               <br />
               Simplify Hiring
             </h2>
-            <p className="text-gray-700">
+            <p className="text-gray-700 leading-relaxed">
               SkillKwiz ensures professionals are evaluated accurately in their
               chosen fields. Our secure testing centers provide authenticated
               skill assessments, giving you instant access to verified
               reports—eliminating the need for lengthy technical interviews.
             </p>
-          </div>
+          </motion.div>
 
-          {/* Right side stacked images */}
-          <div className="relative w-full md:w-1/3 h-[400px] md:h-[500px]">
-            <div className="absolute top-0 right-0 w-[80%] h-[80%] transform rotate-9 hover:rotate-6 transition-transform duration-300 z-10">
-              <Image
-                src="/images/homepage/skills_3.png"
-                alt="Professional at workstation"
-                width={350}
-                height={500}
-                className="rounded-lg object-cover w-full h-full"
-              />
-            </div>
-            <div className="absolute bottom-0 right-[10%] w-[80%] h-[80%] transform rotate-6 hover:rotate-0 transition-transform duration-300">
-              <Image
-                src="/images/homepage/skills_4.png"
-                alt="Business professional looking at digital interface"
-                width={350}
-                height={500}
-                className="rounded-lg object-cover w-full h-full"
-              />
-            </div>
+          {/* Right side images - both fully visible side-by-side */}
+          <div className="lg:col-span-4 grid grid-cols-2 gap-4 items-center">
+            {rightImages.map((img, idx) => (
+              <motion.div
+                key={img.src}
+                initial={
+                  shouldReduceMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, y: 20 }
+                }
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.5, delay: 0.15 + idx * 0.12 }
+                }
+                whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.02 }}
+                className="flex items-center justify-center"
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={350}
+                  height={500}
+                  className="w-full h-auto max-h-[280px] object-contain"
+                />
+              </motion.div>
+            ))}
           </div>
         </div>
       </div>

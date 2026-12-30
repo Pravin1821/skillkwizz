@@ -1,13 +1,18 @@
 "use client";
 
+import type React from "react";
 import { useState } from "react";
 import { Upload } from "lucide-react";
+import ThankYouModal from "@/components/thank-you-modal";
+
+const availableSkills = ["C++", "Python", "Java", "SQL", "React"];
 
 export default function EmployerAssessmentRequest() {
   const [selectedSkills, setSelectedSkills] = useState<string[]>([
     "C++",
     "Python",
   ]);
+  const [showThankYou, setShowThankYou] = useState(false);
 
   const toggleSkill = (skill: string) => {
     if (selectedSkills.includes(skill)) {
@@ -15,6 +20,11 @@ export default function EmployerAssessmentRequest() {
     } else {
       setSelectedSkills([...selectedSkills, skill]);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setShowThankYou(true);
   };
 
   return (
@@ -26,7 +36,7 @@ export default function EmployerAssessmentRequest() {
         Assessment Request
       </h1>
 
-      <div className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
         {/* Candidate Name */}
         <div>
           <label className="block mb-2">Candidate Name</label>
@@ -87,7 +97,7 @@ export default function EmployerAssessmentRequest() {
                   strokeLinejoin="round"
                   strokeWidth="2"
                   d="M19 9l-7 7-7-7"
-                ></path>
+                />
               </svg>
             </div>
           </div>
@@ -132,7 +142,7 @@ export default function EmployerAssessmentRequest() {
                     strokeLinejoin="round"
                     strokeWidth="2"
                     d="M19 9l-7 7-7-7"
-                  ></path>
+                  />
                 </svg>
               </div>
             </div>
@@ -156,7 +166,7 @@ export default function EmployerAssessmentRequest() {
                     strokeLinejoin="round"
                     strokeWidth="2"
                     d="M19 9l-7 7-7-7"
-                  ></path>
+                  />
                 </svg>
               </div>
             </div>
@@ -164,14 +174,23 @@ export default function EmployerAssessmentRequest() {
 
           <div className="bg-[#333333] rounded p-4">
             <div className="flex flex-wrap gap-2">
-              {selectedSkills.map((skill) => (
-                <span
-                  key={skill}
-                  className="bg-white text-black px-3 py-1 rounded-full text-sm flex items-center"
-                >
-                  {skill}
-                </span>
-              ))}
+              {availableSkills.map((skill) => {
+                const active = selectedSkills.includes(skill);
+                return (
+                  <button
+                    key={skill}
+                    type="button"
+                    onClick={() => toggleSkill(skill)}
+                    className={`px-3 py-1 rounded-full text-sm transition-colors ${
+                      active
+                        ? "bg-white text-black font-medium"
+                        : "bg-gray-600 text-white hover:bg-gray-500"
+                    }`}
+                  >
+                    {skill}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -199,7 +218,7 @@ export default function EmployerAssessmentRequest() {
                     strokeLinejoin="round"
                     strokeWidth="2"
                     d="M19 9l-7 7-7-7"
-                  ></path>
+                  />
                 </svg>
               </div>
             </div>
@@ -222,7 +241,7 @@ export default function EmployerAssessmentRequest() {
                     strokeLinejoin="round"
                     strokeWidth="2"
                     d="M19 9l-7 7-7-7"
-                  ></path>
+                  />
                 </svg>
               </div>
             </div>
@@ -247,7 +266,7 @@ export default function EmployerAssessmentRequest() {
                   strokeLinejoin="round"
                   strokeWidth="2"
                   d="M19 9l-7 7-7-7"
-                ></path>
+                />
               </svg>
             </div>
           </div>
@@ -276,7 +295,7 @@ export default function EmployerAssessmentRequest() {
                   strokeLinejoin="round"
                   strokeWidth="2"
                   d="M19 9l-7 7-7-7"
-                ></path>
+                />
               </svg>
             </div>
           </div>
@@ -290,7 +309,24 @@ export default function EmployerAssessmentRequest() {
             skill assessment of specified job candidate.
           </p>
         </div>
-      </div>
+
+        {/* Submit Button */}
+        <div className="flex justify-center pt-2">
+          <button
+            type="submit"
+            className="px-16 py-2.5 rounded bg-gradient-to-r from-[#4ECDC4] to-[#2d8a84] text-white hover:opacity-90 font-medium"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+
+      <ThankYouModal
+        isOpen={showThankYou}
+        onClose={() => setShowThankYou(false)}
+        title="Thank you!"
+        message="Your employer skill assessment request has been submitted successfully."
+      />
     </div>
   );
 }

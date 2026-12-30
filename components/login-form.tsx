@@ -3,29 +3,72 @@
 import type React from "react";
 
 import { useState } from "react";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, User } from "lucide-react";
 
 interface LoginFormProps {
   onLogin: (userType: "employer" | "employee") => void;
 }
 
 export default function LoginForm({ onLogin }: LoginFormProps) {
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [userType, setUserType] = useState<"employer" | "employee">("employee");
   const [showPassword, setShowPassword] = useState(false);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you would validate credentials here
+    setInfoMessage(null);
+    if (mode === "signup" && password !== confirmPassword) {
+      setInfoMessage("Passwords do not match.");
+      return;
+    }
     onLogin(userType);
   };
 
   return (
     <div className="text-white">
-      <h1 className="text-3xl font-semibold text-center mb-2">Login</h1>
+      <div className="flex rounded-md bg-[#1f2c52] p-1 mb-6">
+        <button
+          type="button"
+          onClick={() => {
+            setMode("login");
+            setInfoMessage(null);
+          }}
+          className={`flex-1 py-2 text-sm font-semibold rounded transition-colors ${
+            mode === "login"
+              ? "bg-gradient-to-r from-[#4ECDC4] to-[#2d8a84] text-white"
+              : "text-gray-300 hover:text-white"
+          }`}
+        >
+          Login
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMode("signup");
+            setInfoMessage(null);
+          }}
+          className={`flex-1 py-2 text-sm font-semibold rounded transition-colors ${
+            mode === "signup"
+              ? "bg-gradient-to-r from-[#4ECDC4] to-[#2d8a84] text-white"
+              : "text-gray-300 hover:text-white"
+          }`}
+        >
+          Sign Up
+        </button>
+      </div>
+
+      <h1 className="text-3xl font-semibold text-center mb-2">
+        {mode === "login" ? "Login" : "Sign Up"}
+      </h1>
       <p className="text-center text-gray-300 mb-8">
-        Sign in to access your account
+        {mode === "login"
+          ? "Sign in to access your account"
+          : "Create a demo account to get started"}
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -54,6 +97,29 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
             <span className="mr-2">👤</span> Employer
           </button>
         </div>
+
+        {/* Full Name (Sign Up only) */}
+        {mode === "signup" && (
+          <div>
+            <label htmlFor="services-fullname" className="block mb-2">
+              Full Name
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <User className="w-5 h-5 text-gray-400" />
+              </div>
+              <input
+                id="services-fullname"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter your full name"
+                className="w-full bg-[#333333] rounded pl-10 pr-4 py-3 text-white placeholder-gray-400 focus:outline-none"
+                required
+              />
+            </div>
+          </div>
+        )}
 
         {/* Email Field */}
         <div>
@@ -96,6 +162,7 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
             />
             <button
               type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
               className="absolute inset-y-0 right-0 flex items-center pr-3"
               onClick={() => setShowPassword(!showPassword)}
             >
@@ -108,28 +175,71 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
           </div>
         </div>
 
-        {/* Forgot Password */}
-        <div className="text-right">
-          <a href="#" className="text-blue-400 hover:text-blue-300 text-sm">
-            Forgot Password?
-          </a>
-        </div>
+        {mode === "signup" && (
+          <div>
+            <label htmlFor="services-confirm-password" className="block mb-2">
+              Confirm Password
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <Lock className="w-5 h-5 text-gray-400" />
+              </div>
+              <input
+                id="services-confirm-password"
+                type={showPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm your password"
+                className="w-full bg-[#333333] rounded pl-10 pr-4 py-3 text-white placeholder-gray-400 focus:outline-none"
+                required
+              />
+            </div>
+          </div>
+        )}
 
-        {/* Login Button */}
+        {/* Forgot Password */}
+        {mode === "login" && (
+          <div className="text-right">
+            <button
+              type="button"
+              onClick={() =>
+                setInfoMessage("Password reset link sent (demo).")
+              }
+              className="text-blue-300 hover:text-blue-200 text-sm"
+            >
+              Forgot Password?
+            </button>
+          </div>
+        )}
+
+        {infoMessage && (
+          <p className="text-sm text-yellow-300 text-center">{infoMessage}</p>
+        )}
+
+        {/* Submit Button */}
         <button
           type="submit"
           className="w-full py-3 rounded bg-gradient-to-r from-[#4ECDC4] to-[#2d8a84] text-white hover:opacity-90 font-medium"
         >
-          Login
+          {mode === "login" ? "Login" : "Sign Up"}
         </button>
 
-        {/* Sign Up Link */}
+        {/* Sign Up / Login Toggle */}
         <div className="text-center mt-4">
           <p className="text-gray-300">
-            Don't have an account?{" "}
-            <a href="#" className="text-blue-400 hover:text-blue-300">
-              Sign Up
-            </a>
+            {mode === "login"
+              ? "Don't have an account? "
+              : "Already have an account? "}
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === "login" ? "signup" : "login");
+                setInfoMessage(null);
+              }}
+              className="text-blue-300 hover:text-blue-200 underline"
+            >
+              {mode === "login" ? "Sign Up" : "Login"}
+            </button>
           </p>
         </div>
       </form>

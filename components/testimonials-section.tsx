@@ -4,8 +4,15 @@ import { useState, useEffect, useRef } from "react";
 import { Star, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 
-// Testimonial data
-const testimonials = [
+interface Testimonial {
+  id: number;
+  name: string;
+  title: string;
+  quote: string;
+  image: string;
+}
+
+const testimonials: Testimonial[] = [
   {
     id: 1,
     name: "Jennifer Cooper",
@@ -50,14 +57,13 @@ const testimonials = [
 
 export default function TestimonialsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [visibleTestimonials, setVisibleTestimonials] = useState([]);
-  const intervalRef = useRef(null);
+  const [visibleTestimonials, setVisibleTestimonials] = useState<Testimonial[]>(
+    []
+  );
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Function to get visible testimonials based on active index
-  const updateVisibleTestimonials = (index) => {
+  const updateVisibleTestimonials = (index: number) => {
     const totalTestimonials = testimonials.length;
-
-    // Calculate previous, current and next indices with wrapping
     const prevIndex = (index - 1 + totalTestimonials) % totalTestimonials;
     const nextIndex = (index + 1) % totalTestimonials;
 
@@ -68,11 +74,9 @@ export default function TestimonialsSection() {
     ]);
   };
 
-  // Initialize visible testimonials
   useEffect(() => {
     updateVisibleTestimonials(activeIndex);
 
-    // Auto-rotate testimonials
     intervalRef.current = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % testimonials.length);
     }, 5000);
@@ -84,48 +88,34 @@ export default function TestimonialsSection() {
     };
   }, []);
 
-  // Update visible testimonials when active index changes
   useEffect(() => {
     updateVisibleTestimonials(activeIndex);
   }, [activeIndex]);
 
-  // Handle navigation
+  const resetInterval = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    intervalRef.current = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % testimonials.length);
+    }, 5000);
+  };
+
   const goToPrev = () => {
     setActiveIndex(
       (prev) => (prev - 1 + testimonials.length) % testimonials.length
     );
-
-    // Reset interval timer when manually navigating
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = setInterval(() => {
-        setActiveIndex((prev) => (prev + 1) % testimonials.length);
-      }, 5000);
-    }
+    resetInterval();
   };
 
   const goToNext = () => {
     setActiveIndex((prev) => (prev + 1) % testimonials.length);
-
-    // Reset interval timer when manually navigating
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = setInterval(() => {
-        setActiveIndex((prev) => (prev + 1) % testimonials.length);
-      }, 5000);
-    }
+    resetInterval();
   };
 
-  const goToSlide = (index) => {
+  const goToSlide = (index: number) => {
     setActiveIndex(index);
-
-    // Reset interval timer when manually navigating
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = setInterval(() => {
-        setActiveIndex((prev) => (prev + 1) % testimonials.length);
-      }, 5000);
-    }
+    resetInterval();
   };
 
   return (
@@ -138,6 +128,7 @@ export default function TestimonialsSection() {
         <div className="relative">
           {/* Navigation buttons */}
           <button
+            type="button"
             onClick={goToPrev}
             className="absolute left-0 top-1/2 -translate-y-1/2 z-30 bg-white rounded-full p-2 shadow-md hover:bg-gray-100 focus:outline-none hidden md:block"
             aria-label="Previous testimonial"
@@ -146,6 +137,7 @@ export default function TestimonialsSection() {
           </button>
 
           <button
+            type="button"
             onClick={goToNext}
             className="absolute right-0 top-1/2 -translate-y-1/2 z-30 bg-white rounded-full p-2 shadow-md hover:bg-gray-100 focus:outline-none hidden md:block"
             aria-label="Next testimonial"
@@ -159,11 +151,11 @@ export default function TestimonialsSection() {
               <div
                 key={testimonial.id}
                 className={`
-                  bg-[#00418d] rounded-lg text-white transition-all duration-500 flex flex-col justify-start
+                  bg-[#00418d] rounded-lg text-white transition-all duration-500 motion-reduce:transition-none flex flex-col justify-start
                   ${
                     index === 1
                       ? "w-full md:w-[50%] h-[350px] p-6 z-20 shadow-lg"
-                      : "w-0 md:w-[25%] h-[250px] p-3 opacity-70 z-10 shadow-md"
+                      : "hidden md:flex md:w-[25%] h-[250px] p-3 opacity-70 z-10 shadow-md"
                   }
                 `}
               >
@@ -211,7 +203,7 @@ export default function TestimonialsSection() {
                     index === 1 ? "text-sm" : "text-xs"
                   } ${index !== 1 ? "line-clamp-4" : ""}`}
                 >
-                  "{testimonial.quote}"
+                  &ldquo;{testimonial.quote}&rdquo;
                 </p>
               </div>
             ))}
@@ -222,12 +214,13 @@ export default function TestimonialsSection() {
             {testimonials.map((_, index) => (
               <button
                 key={index}
+                type="button"
                 onClick={() => goToSlide(index)}
                 className={`w-3 h-3 rounded-full transition-colors ${
                   index === activeIndex ? "bg-[#00418d]" : "bg-gray-300"
                 }`}
                 aria-label={`Go to testimonial ${index + 1}`}
-              ></button>
+              />
             ))}
           </div>
         </div>

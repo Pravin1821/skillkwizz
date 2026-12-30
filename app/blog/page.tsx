@@ -1,6 +1,37 @@
 "use client";
+
 import Image from "next/image";
 import { useState } from "react";
+import { Download } from "lucide-react";
+import { downloadDummyFile } from "@/lib/download";
+
+interface BlogPost {
+  img: string;
+  title: string;
+  subtitle: string;
+  filename: string;
+}
+
+const blogPosts: BlogPost[] = [
+  {
+    img: "/images/blogpage/1.png",
+    title: "The Importance of Upskilling in Today's Job Market",
+    subtitle: "Why Upskilling Matters in 2025",
+    filename: "why-upskilling-matters-in-2025.txt",
+  },
+  {
+    img: "/images/blogpage/2.png",
+    title: "How Gamified Learning Enhances Skill Retention",
+    subtitle: "The Psychology Behind Gamification",
+    filename: "psychology-behind-gamification.txt",
+  },
+  {
+    img: "/images/blogpage/3.png",
+    title: "Soft Skills vs. Hard Skills: What Matters More?",
+    subtitle: "The Difference Between Soft and Hard Skills",
+    filename: "soft-skills-vs-hard-skills.txt",
+  },
+];
 
 export default function BlogPage() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -10,23 +41,19 @@ export default function BlogPage() {
       hoveredIndex === index ? "w-64 bg-[#00418d]" : "w-24 bg-[#c3dfff]"
     }`;
 
-  const blogPosts = [
-    {
-      img: "/images/blogpage/1.png",
-      title: "The Importance of Upskilling in Today's Job Market",
-      subtitle: "Why Upskilling Matters in 2025",
-    },
-    {
-      img: "/images/blogpage/2.png",
-      title: "How Gamified Learning Enhances Skill Retention",
-      subtitle: "The Psychology Behind Gamification",
-    },
-    {
-      img: "/images/blogpage/3.png",
-      title: "Soft Skills vs. Hard Skills: What Matters More?",
-      subtitle: "The Difference Between Soft and Hard Skills",
-    },
-  ];
+  const handleDownloadPost = (post: BlogPost) => {
+    const content = [
+      `SkillKwiz Blog Resource`,
+      `=======================`,
+      `Title: ${post.title}`,
+      `Topic: ${post.subtitle}`,
+      ``,
+      `Summary:`,
+      `This is a sample downloadable article resource from SkillKwiz covering "${post.subtitle}".`,
+    ].join("\n");
+    downloadDummyFile(post.filename, content);
+  };
+
   return (
     <>
       {/* Hero Section */}
@@ -52,8 +79,8 @@ export default function BlogPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {blogPosts.map((post, index) => (
                 <div
-                  key={index}
-                  className="flex flex-col group cursor-pointer"
+                  key={post.filename}
+                  className="flex flex-col group"
                   onMouseEnter={() => setHoveredIndex(index)}
                   onMouseLeave={() => setHoveredIndex(null)}
                 >
@@ -67,23 +94,18 @@ export default function BlogPage() {
                     />
                   </div>
                   <h3 className="text-lg font-bold mb-1">{post.title}</h3>
-                  <p className="text-sm text-[#00418d] font-medium">
-                    {post.subtitle}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadPost(post)}
+                    className="inline-flex items-center gap-1.5 text-sm text-[#00418d] font-medium hover:underline text-left w-fit cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00418d] rounded"
+                  >
+                    <span>{post.subtitle}</span>
+                    <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </button>
                 </div>
               ))}
             </div>
           </div>
-
-          {/* Filter Buttons */}
-          {/* <div className="flex justify-center gap-4 mb-12">
-            <button className="px-8 py-2 bg-[#00418d] text-white rounded-full">
-              All Posts
-            </button>
-            <button className="px-8 py-2 bg-[#c3dfff] text-[#00418d] rounded-full">
-              Latest
-            </button>
-          </div> */}
 
           {/* Secondary Blog Posts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
